@@ -1,4 +1,4 @@
-package com.example.kasku.ui.home;
+package com.example.kasku;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -8,17 +8,10 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
-import com.example.kasku.DatabaseHelper;
-import com.example.kasku.PemasukanActivity;
-import com.example.kasku.PengeluaranActivity;
-import com.example.kasku.R;
-import com.example.kasku.TransaksiAdapter;
-import com.example.kasku.TransaksiModel;
-
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -30,7 +23,9 @@ public class HomeFragment extends Fragment {
     private DatabaseHelper db;
     private LinearLayout btnPemasukan, btnPengeluaran;
 
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_home, container, false);
 
         // 1. Inisialisasi View
@@ -38,23 +33,21 @@ public class HomeFragment extends Fragment {
         rvRecentActivity = root.findViewById(R.id.rvRecentActivity);
         db = new DatabaseHelper(getContext());
 
-        // 2. Inisialisasi Tombol (Pastikan ID ini sesuai dengan yang ada di XML-mu)
+        // 2. Inisialisasi Tombol (Sesuai ID di fragment_home.xml kamu)
         btnPemasukan = root.findViewById(R.id.btnPemasukan);
         btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
 
-        // 3. Logika Klik Tombol Pemasukan
+        // 3. Klik Pemasukan
         if (btnPemasukan != null) {
             btnPemasukan.setOnClickListener(v -> {
-                // Memanggil PemasukanActivity
                 Intent intent = new Intent(getActivity(), PemasukanActivity.class);
                 startActivity(intent);
             });
         }
 
-        // 4. Logika Klik Tombol Pengeluaran
+        // 4. Klik Pengeluaran
         if (btnPengeluaran != null) {
             btnPengeluaran.setOnClickListener(v -> {
-                // Memanggil PengeluaranActivity
                 Intent intent = new Intent(getActivity(), PengeluaranActivity.class);
                 startActivity(intent);
             });
@@ -70,6 +63,8 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateDashboard() {
+        if (db == null) db = new DatabaseHelper(getContext());
+
         // Update Saldo
         double totalSaldo = db.getTotalSaldo();
         Locale localeID = new Locale("in", "ID");
@@ -79,11 +74,10 @@ public class HomeFragment extends Fragment {
             tvSaldo.setText(formatRupiah.format(totalSaldo));
         }
 
-        // Update List Transaksi
+        // Update List
         ArrayList<TransaksiModel> dataList = db.getAllTransaksi();
-        TransaksiAdapter adapter = new TransaksiAdapter(dataList);
-
         if (rvRecentActivity != null) {
+            TransaksiAdapter adapter = new TransaksiAdapter(dataList);
             rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
             rvRecentActivity.setAdapter(adapter);
         }

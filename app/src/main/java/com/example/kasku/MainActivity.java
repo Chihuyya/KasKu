@@ -4,11 +4,6 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import android.os.Bundle;
-// ... import lainnya ...
-
-// TAMBAHKAN BARIS INI:
-import com.example.kasku.ui.home.HomeFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -17,27 +12,25 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        BottomNavigationView navView = findViewById(R.id.nav_view);
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
 
-        // 1. Menampilkan HomeFragment pertama kali saat masuk
+        // Load HomeFragment pertama kali
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, new HomeFragment())
                     .commit();
         }
 
-        // 2. Mengatur aksi ketika menu bawah diklik
-        navView.setOnItemSelectedListener(item -> {
+        bottomNav.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
-            int itemId = item.getItemId();
+            int id = item.getItemId();
 
-            if (itemId == R.id.navigation_home) {
+            // Sesuaikan ID dengan file XML menu kamu
+            if (id == R.id.navigation_home) {
                 selectedFragment = new HomeFragment();
-            } else if (itemId == R.id.navigation_dashboard) {
-                // Membuka halaman Accounts
+            } else if (id == R.id.navigation_dashboard) {
                 selectedFragment = new AccountsFragment();
-            } else if (itemId == R.id.navigation_notifications) {
-                // Membuka halaman History/Activity
+            } else if (id == R.id.navigation_notifications) {
                 selectedFragment = new HistoryFragment();
             }
 
