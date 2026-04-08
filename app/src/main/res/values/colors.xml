@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="bg_app">#F8F9FA</color>
+
+    <color name="bg_login">#24404E</color>
+    <color name="input_login_bg">#1D333F</color>
+    <color name="btn_login_color">#45D8D5</color>
+
+    <color name="yellow_card">#FFC107</color>
+    <color name="green_income">#4CAF50</color>
+    <color name="red_expense">#F44336</color>
+</resources>
