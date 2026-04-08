@@ -41,19 +41,23 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (getContext() != null) {
-            db = new DatabaseHelper(getContext());
-            updateDashboard();
-        }
+        updateDashboard();
     }
 
     private void updateDashboard() {
-        double totalSaldo = db.getTotalSaldo();
-        tvSaldo.setText(NumberFormat.getCurrencyInstance(new Locale("in", "ID")).format(totalSaldo));
+        if (getContext() == null) return;
+        db = new DatabaseHelper(getContext());
+
+        double saldo = db.getTotalSaldo();
+        if (tvSaldo != null) {
+            tvSaldo.setText(NumberFormat.getCurrencyInstance(new Locale("in", "ID")).format(saldo));
+        }
 
         ArrayList<TransaksiModel> dataList = db.getAllTransaksi();
-        TransaksiAdapter adapter = new TransaksiAdapter(dataList);
-        rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
-        rvRecentActivity.setAdapter(adapter);
+        if (rvRecentActivity != null) {
+            TransaksiAdapter adapter = new TransaksiAdapter(dataList);
+            rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
+            rvRecentActivity.setAdapter(adapter);
+        }
     }
 }

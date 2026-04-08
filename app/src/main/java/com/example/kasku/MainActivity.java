@@ -12,32 +12,26 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation); // Cek ID di activity_main.xml kamu!
 
-        // Load HomeFragment pertama kali
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new HomeFragment())
-                    .commit();
+            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new HomeFragment()).commit();
         }
 
         bottomNav.setOnItemSelectedListener(item -> {
-            Fragment selectedFragment = null;
+            Fragment selected = null;
             int id = item.getItemId();
 
-            // Sesuaikan ID dengan file XML menu kamu
             if (id == R.id.navigation_home) {
-                selectedFragment = new HomeFragment();
+                selected = new HomeFragment();
             } else if (id == R.id.navigation_dashboard) {
-                selectedFragment = new AccountsFragment();
+                selected = new AccountsFragment();
             } else if (id == R.id.navigation_notifications) {
-                selectedFragment = new HistoryFragment();
+                selected = new HistoryFragment();
             }
 
-            if (selectedFragment != null) {
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.fragment_container, selectedFragment)
-                        .commit();
+            if (selected != null) {
+                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, selected).commit();
             }
             return true;
         });
