@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
+import android.widget.Button;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,8 +29,8 @@ public class HomeFragment extends Fragment {
         tvSaldo = root.findViewById(R.id.tvSaldo);
         rvRecentActivity = root.findViewById(R.id.rvRecentActivity);
 
-        LinearLayout btnPemasukan = root.findViewById(R.id.btnPemasukan);
-        LinearLayout btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
+        Button btnPemasukan = root.findViewById(R.id.btnPemasukan);
+        Button btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
 
         if (btnPemasukan != null) btnPemasukan.setOnClickListener(v -> startActivity(new Intent(getActivity(), PemasukanActivity.class)));
         if (btnPengeluaran != null) btnPengeluaran.setOnClickListener(v -> startActivity(new Intent(getActivity(), PengeluaranActivity.class)));
