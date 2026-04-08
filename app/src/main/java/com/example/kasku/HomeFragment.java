@@ -17,41 +17,23 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class HomeFragment extends Fragment {
-
     private TextView tvSaldo;
     private RecyclerView rvRecentActivity;
     private DatabaseHelper db;
-    private LinearLayout btnPemasukan, btnPengeluaran;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_home, container, false);
 
-        // 1. Inisialisasi View
         tvSaldo = root.findViewById(R.id.tvSaldo);
         rvRecentActivity = root.findViewById(R.id.rvRecentActivity);
-        db = new DatabaseHelper(getContext());
 
-        // 2. Inisialisasi Tombol (Sesuai ID di fragment_home.xml kamu)
-        btnPemasukan = root.findViewById(R.id.btnPemasukan);
-        btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
+        LinearLayout btnPemasukan = root.findViewById(R.id.btnPemasukan);
+        LinearLayout btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
 
-        // 3. Klik Pemasukan
-        if (btnPemasukan != null) {
-            btnPemasukan.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), PemasukanActivity.class);
-                startActivity(intent);
-            });
-        }
-
-        // 4. Klik Pengeluaran
-        if (btnPengeluaran != null) {
-            btnPengeluaran.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), PengeluaranActivity.class);
-                startActivity(intent);
-            });
-        }
+        if (btnPemasukan != null) btnPemasukan.setOnClickListener(v -> startActivity(new Intent(getActivity(), PemasukanActivity.class)));
+        if (btnPengeluaran != null) btnPengeluaran.setOnClickListener(v -> startActivity(new Intent(getActivity(), PengeluaranActivity.class)));
 
         return root;
     }
@@ -59,27 +41,19 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        updateDashboard();
+        if (getContext() != null) {
+            db = new DatabaseHelper(getContext());
+            updateDashboard();
+        }
     }
 
     private void updateDashboard() {
-        if (db == null) db = new DatabaseHelper(getContext());
-
-        // Update Saldo
         double totalSaldo = db.getTotalSaldo();
-        Locale localeID = new Locale("in", "ID");
-        NumberFormat formatRupiah = NumberFormat.getCurrencyInstance(localeID);
+        tvSaldo.setText(NumberFormat.getCurrencyInstance(new Locale("in", "ID")).format(totalSaldo));
 
-        if (tvSaldo != null) {
-            tvSaldo.setText(formatRupiah.format(totalSaldo));
-        }
-
-        // Update List
         ArrayList<TransaksiModel> dataList = db.getAllTransaksi();
-        if (rvRecentActivity != null) {
-            TransaksiAdapter adapter = new TransaksiAdapter(dataList);
-            rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
-            rvRecentActivity.setAdapter(adapter);
-        }
+        TransaksiAdapter adapter = new TransaksiAdapter(dataList);
+        rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvRecentActivity.setAdapter(adapter);
     }
 }

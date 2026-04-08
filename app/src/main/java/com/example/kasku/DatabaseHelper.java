@@ -8,10 +8,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 import java.util.ArrayList;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
-
     private static final String DATABASE_NAME = "CatatanKeuangan.db";
     private static final int DATABASE_VERSION = 1;
-
     public static final String TABLE_NAME = "transaksi";
     public static final String COLUMN_ID = "id";
     public static final String COLUMN_TIPE = "tipe";
@@ -24,12 +22,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String createTable = "CREATE TABLE " + TABLE_NAME + " (" +
+        db.execSQL("CREATE TABLE " + TABLE_NAME + " (" +
                 COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COLUMN_TIPE + " TEXT, " +
                 COLUMN_JUMLAH + " REAL, " +
-                COLUMN_KETERANGAN + " TEXT)";
-        db.execSQL(createTable);
+                COLUMN_KETERANGAN + " TEXT)");
     }
 
     @Override
@@ -38,6 +35,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
+    // METHOD INI YANG HILANG/MERAH TADI:
     public boolean tambahTransaksi(String tipe, double jumlah, String keterangan) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -52,10 +50,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         double pemasukan = 0, pengeluaran = 0;
 
+        // Hitung Pemasukan
         Cursor cIn = db.rawQuery("SELECT SUM(" + COLUMN_JUMLAH + ") FROM " + TABLE_NAME + " WHERE " + COLUMN_TIPE + " = 'Pemasukan'", null);
         if(cIn.moveToFirst()) pemasukan = cIn.getDouble(0);
         cIn.close();
 
+        // Hitung Pengeluaran
         Cursor cOut = db.rawQuery("SELECT SUM(" + COLUMN_JUMLAH + ") FROM " + TABLE_NAME + " WHERE " + COLUMN_TIPE + " = 'Pengeluaran'", null);
         if(cOut.moveToFirst()) pengeluaran = cOut.getDouble(0);
         cOut.close();
@@ -66,18 +66,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public ArrayList<TransaksiModel> getAllTransaksi() {
         ArrayList<TransaksiModel> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMN_ID + " DESC", null);
-
-        if (cursor.moveToFirst()) {
-            do {
-                list.add(new TransaksiModel(
-                        cursor.getString(1),
-                        cursor.getDouble(2),
-                        cursor.getString(3)
-                ));
-            } while (cursor.moveToNext());
+        try {
+            Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME + " ORDER BY " + COLUMN_ID + " DESC", null);
+            if (cursor.moveToFirst()) {
+                do {
+                    list.add(new TransaksiModel(
+                            cursor.getString(1),
+                            cursor.getDouble(2),
+                            cursor.getString(3)
+                    ));
+                } while (cursor.moveToNext());
+            }
+            cursor.close();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        cursor.close();
         return list;
     }
 }
