@@ -59,4 +59,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return list;
     }
+
+    // Fungsi khusus untuk Dashboard (Hanya ambil 5 data terbaru)
+    public ArrayList<TransaksiModel> getRecentTransaksi() {
+        ArrayList<TransaksiModel> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        // Gunakan LIMIT 5 agar Dashboard tidak penuh
+        Cursor cursor = db.rawQuery("SELECT * FROM transaksi ORDER BY id DESC LIMIT 5", null);
+        if (cursor.moveToFirst()) {
+            do {
+                list.add(new TransaksiModel(cursor.getString(1), cursor.getDouble(2), cursor.getString(3)));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
 }

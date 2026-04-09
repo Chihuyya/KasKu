@@ -1,6 +1,8 @@
 package com.example.kasku;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class HomeFragment extends Fragment {
-    private TextView tvSaldo;
+    private TextView tvSaldo, tvWelcome;
     private RecyclerView rvRecentActivity;
     private DatabaseHelper db;
 
@@ -27,6 +29,7 @@ public class HomeFragment extends Fragment {
         View root = inflater.inflate(R.layout.fragment_home, container, false);
 
         tvSaldo = root.findViewById(R.id.tvSaldo);
+        tvWelcome = root.findViewById(R.id.tvWelcome);
         rvRecentActivity = root.findViewById(R.id.rvRecentActivity);
 
         Button btnPemasukan = root.findViewById(R.id.btnPemasukan);
@@ -45,19 +48,28 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateDashboard() {
-        if (getContext() == null) return;
+        if (getContext() == null || getView() == null) return;
+
         db = new DatabaseHelper(getContext());
 
+        // Update Greeting Nama
+        SharedPreferences sharedPref = getActivity().getSharedPreferences("KasKuPrefs", Context.MODE_PRIVATE);
+        String savedUser = sharedPref.getString("current_user", "Guest");
+        if (tvWelcome != null) {
+            tvWelcome.setText("HI " + savedUser);
+        }
+
+        // Update Saldo
         double saldo = db.getTotalSaldo();
         if (tvSaldo != null) {
             tvSaldo.setText(NumberFormat.getCurrencyInstance(new Locale("in", "ID")).format(saldo));
         }
 
-        ArrayList<TransaksiModel> dataList = db.getAllTransaksi();
+        // Update List
+        ArrayList<TransaksiModel> dataList = db.getRecentTransaksi();
         if (rvRecentActivity != null) {
-            TransaksiAdapter adapter = new TransaksiAdapter(dataList);
             rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
-            rvRecentActivity.setAdapter(adapter);
+            rvRecentActivity.setAdapter(new TransaksiAdapter(dataList));
         }
     }
 }

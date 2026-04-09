@@ -1,5 +1,7 @@
 package com.example.kasku;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -12,10 +14,22 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation); // Cek ID di activity_main.xml kamu!
+        String username = getIntent().getStringExtra("USER_NAME");
+
+        if (username != null && !username.isEmpty()) {
+            SharedPreferences sharedPref = getSharedPreferences("KasKuPrefs", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPref.edit();
+            editor.putString("current_user", username);
+            editor.apply();
+        }
+
+        // Pastikan ID di activity_main.xml adalah bottomNavigation
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
 
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new HomeFragment()).commit();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new HomeFragment())
+                    .commit();
         }
 
         bottomNav.setOnItemSelectedListener(item -> {
@@ -31,7 +45,9 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (selected != null) {
-                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, selected).commit();
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, selected)
+                        .commit();
             }
             return true;
         });
