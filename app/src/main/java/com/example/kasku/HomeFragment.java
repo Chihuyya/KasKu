@@ -16,7 +16,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// Import untuk Volley dan JSON
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
@@ -32,10 +31,9 @@ import java.util.Locale;
 import java.util.Map;
 
 public class HomeFragment extends Fragment {
-    private TextView tvSaldo, tvWelcome, btnClearDashboard;
+    private TextView tvSaldo, tvWelcome, btnClearDashboard, tvTotalPemasukan, tvTotalPengeluaran;
     private RecyclerView rvRecentActivity;
 
-    // URL PHP untuk mengambil data (Sesuaikan IP jika pakai HP asli)
     private static final String URL_GET = "http://10.0.2.2/kasku/get_transaksi.php";
 
     @Nullable
@@ -47,6 +45,8 @@ public class HomeFragment extends Fragment {
         tvWelcome = root.findViewById(R.id.tvWelcome);
         rvRecentActivity = root.findViewById(R.id.rvRecentActivity);
         btnClearDashboard = root.findViewById(R.id.btnClearDashboard);
+        tvTotalPemasukan = root.findViewById(R.id.tvTotalPemasukan);
+        tvTotalPengeluaran = root.findViewById(R.id.tvTotalPengeluaran);
 
         Button btnPemasukan = root.findViewById(R.id.btnPemasukan);
         Button btnPengeluaran = root.findViewById(R.id.btnPengeluaran);
@@ -58,11 +58,10 @@ public class HomeFragment extends Fragment {
             btnPengeluaran.setOnClickListener(v -> startActivity(new Intent(getActivity(), PengeluaranActivity.class)));
         }
 
-        // AKSI TOMBOL CLEAR DASHBOARD (Sementara membersihkan tampilan UI saja)
         if (btnClearDashboard != null) {
             btnClearDashboard.setOnClickListener(v -> {
                 if (rvRecentActivity != null) {
-                    rvRecentActivity.setAdapter(null); // Kosongkan list di layar
+                    rvRecentActivity.setAdapter(null);
                     Toast.makeText(getContext(), "Dashboard dibersihkan (UI)", Toast.LENGTH_SHORT).show();
                 }
             });
@@ -74,7 +73,6 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Selalu update data dari XAMPP tiap kali halaman ini aktif
         updateDashboardDariServer();
     }
 
@@ -88,38 +86,40 @@ public class HomeFragment extends Fragment {
             tvWelcome.setText("HI " + savedUser);
         }
 
-        // Mulai request ke PHP pakai Volley
         StringRequest stringRequest = new StringRequest(Request.Method.POST, URL_GET,
                 response -> {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
+                        Locale localeID = new Locale("in", "ID");
+                        NumberFormat formatRupiah = NumberFormat.getCurrencyInstance(localeID);
 
-                        // 1. UPDATE SALDO DARI SERVER
+                        // 1. UPDATE SALDO
                         double saldo = jsonObject.getDouble("saldo");
                         if (tvSaldo != null) {
-                            tvSaldo.setText(NumberFormat.getCurrencyInstance(new Locale("in", "ID")).format(saldo));
+                            tvSaldo.setText(formatRupiah.format(saldo));
                         }
 
-                        // 2. UPDATE LIST RECENT ACTIVITY DARI SERVER
+                        // 2. UPDATE TOTAL MASUK & KELUAR
+                        double totalMasuk = jsonObject.getDouble("total_pemasukan");
+                        double totalKeluar = jsonObject.getDouble("total_pengeluaran");
+                        if (tvTotalPemasukan != null) tvTotalPemasukan.setText(formatRupiah.format(totalMasuk));
+                        if (tvTotalPengeluaran != null) tvTotalPengeluaran.setText(formatRupiah.format(totalKeluar));
+
+                        // 3. UPDATE LIST RECENT ACTIVITY
                         JSONArray jsonArray = jsonObject.getJSONArray("riwayat");
                         ArrayList<TransaksiModel> dataList = new ArrayList<>();
 
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject obj = jsonArray.getJSONObject(i);
-
-                            // Ubah format tulisan agar rapi (misal: "pemasukan" jadi "Pemasukan")
                             String rawTipe = obj.getString("tipe");
                             String tipe = rawTipe.substring(0, 1).toUpperCase() + rawTipe.substring(1);
-
                             double jumlah = obj.getDouble("jumlah");
                             String keterangan = obj.getString("keterangan");
                             String tanggal = obj.getString("tanggal");
 
-                            // MASUKKAN KE MODEL (Nah, ini udah aku perbaiki, angka 0-nya udah dihapus)
                             dataList.add(new TransaksiModel(tipe, jumlah, keterangan, tanggal));
                         }
 
-                        // 3. TAMPILKAN KE RECYCLERVIEW
                         if (rvRecentActivity != null) {
                             TransaksiAdapter adapter = new TransaksiAdapter(dataList);
                             rvRecentActivity.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -128,16 +128,12 @@ public class HomeFragment extends Fragment {
 
                     } catch (JSONException e) {
                         e.printStackTrace();
-                        Toast.makeText(getContext(), "Error parsing data: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 },
-                error -> {
-                    Toast.makeText(getContext(), "Gagal terhubung ke server", Toast.LENGTH_SHORT).show();
-                }) {
+                error -> Toast.makeText(getContext(), "Gagal terhubung ke server", Toast.LENGTH_SHORT).show()) {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                // PHP akan meminta username ini untuk filter data
                 params.put("username", savedUser);
                 return params;
             }
