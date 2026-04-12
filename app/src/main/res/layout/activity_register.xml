@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="32dp"
+    android:background="#B8E986">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SIGN UP"
+        android:textColor="@color/white"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="32dp"/>
+
+    <EditText android:id="@+id/regUser" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_input_login" android:hint="Username" android:textColorHint="#888888" android:textColor="@color/white" android:paddingStart="16dp" android:layout_marginBottom="16dp" />
+    <EditText android:id="@+id/regEmail" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_input_login" android:hint="Email" android:inputType="textEmailAddress" android:textColorHint="#888888" android:textColor="@color/white" android:paddingStart="16dp" android:layout_marginBottom="16dp" />
+    <EditText android:id="@+id/regPhone" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_input_login" android:hint="No. HP" android:inputType="phone" android:textColorHint="#888888" android:textColor="@color/white" android:paddingStart="16dp" android:layout_marginBottom="16dp" />
+    <EditText android:id="@+id/regPass" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_input_login" android:hint="Password" android:inputType="textPassword" android:textColorHint="#888888" android:textColor="@color/white" android:paddingStart="16dp" android:layout_marginBottom="16dp" />
+    <EditText android:id="@+id/regConfirmPass" android:layout_width="match_parent" android:layout_height="50dp" android:background="@drawable/bg_input_login" android:hint="Confirm Password" android:inputType="textPassword" android:textColorHint="#888888" android:textColor="@color/white" android:paddingStart="16dp" android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnRegister"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="DAFTAR SEKARANG"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:backgroundTint="@color/btn_login_color"/>
+</LinearLayout>
